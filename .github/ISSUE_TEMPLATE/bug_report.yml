@@ -1,0 +1,66 @@
+name: Bug report
+description: The installer, the skill, a command or a picture is not doing what it should
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before pasting output, remove anything private: usernames in paths, and details of a diagram you do not want public.
+  - type: dropdown
+    id: part
+    attributes:
+      label: Which part
+      options:
+        - Setting a folder up (npx isometric-flow-studio)
+        - The /diagram skill
+        - ifs check
+        - ifs page
+        - ifs video
+        - ifs narrate
+        - How a diagram looks (an element, a theme, a style)
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The output of `npx ifs --version`.
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System and Node version
+      description: Your operating system and the output of `node --version`.
+      placeholder: "macOS 15, Node 22.11"
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected instead. A picture helps for anything visual.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. npx isometric-flow-studio@latest
+        2. /diagram how a password reset works
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: scene
+    attributes:
+      label: The scene (optional)
+      description: The `scene.json` of the project, when the problem is in a diagram.
+      render: json
+  - type: textarea
+    id: output
+    attributes:
+      label: Output of the command (optional)
+      render: text

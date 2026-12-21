@@ -1,0 +1,944 @@
+/*
+ * The flow viewer's own chrome. Every colour comes from the theme, through the
+ * custom properties the viewer sets on its root, or is mixed from them.
+ * Nothing here moves by itself: what matters to the diagram is drawn from the
+ * time the viewer holds.
+ */
+
+.fv {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  color: var(--fv-text);
+  font-family: var(--fv-font);
+  font-size: 15px;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.fv *,
+.fv *::before {
+  box-sizing: border-box;
+}
+
+.fv button,
+.fv select {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.fv button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.fv button:focus-visible,
+.fv select:focus-visible {
+  outline: 2px solid var(--fv-text);
+  outline-offset: 2px;
+}
+
+.fv-unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Title and themes */
+.fv-head {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.fv-titles {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.fv-titles h1,
+.fv-titles h3 {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.fv-titles p {
+  margin: 2px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.fv-themes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.fv-themes button,
+.fv-theme-pick {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px 0 10px;
+  border: 1.5px solid var(--fv-border);
+  border-radius: 999px;
+  background: var(--fv-panel);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--fv-muted);
+}
+
+.fv-themes button.on {
+  border: 2px solid var(--fv-accent);
+  font-weight: 800;
+  color: var(--fv-text);
+}
+
+.fv-themes i,
+.fv-theme-pick i {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2px var(--fv-panel),
+    0 0 0 3.5px var(--fv-border);
+}
+
+/* Guided or Explore */
+.fv-mode {
+  display: flex;
+  padding: 3px;
+  border: 1.5px solid var(--fv-border);
+  border-radius: 999px;
+  background: var(--fv-panel);
+}
+
+.fv-mode button {
+  min-height: 38px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--fv-muted);
+}
+
+.fv .fv-mode button.on {
+  background: var(--fv-text);
+  font-weight: 800;
+  color: var(--fv-panel);
+}
+
+/* On a narrow page the three buttons become one menu. */
+.fv-theme-pick {
+  display: none;
+  position: relative;
+  padding-right: 6px;
+  color: var(--fv-text);
+}
+
+.fv-theme-pick select {
+  min-height: 40px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font-weight: 700;
+}
+
+/* The diagram, and in explore mode the panel beside it */
+.fv-stage {
+  margin: 0;
+  display: flex;
+  height: clamp(320px, 54vh, 640px);
+  overflow: hidden;
+  border: 1.5px solid var(--fv-border);
+  border-radius: 18px;
+  background: var(--fv-stage);
+}
+
+.fv-stage.exploring {
+  height: clamp(420px, 62vh, 660px);
+}
+
+.fv-view {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 12px;
+}
+
+/* The picture is the viewer's to drag: nothing in it is selected as text. */
+.fv-frame {
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.fv-frame.dragging,
+.fv-frame.dragging [data-pick] {
+  cursor: grabbing !important;
+}
+
+/* A part reached with the keyboard is outlined where it stands. */
+.fv-frame [data-pick]:focus {
+  outline: none;
+}
+
+.fv-frame [data-pick]:focus-visible {
+  stroke: var(--fv-text);
+  stroke-width: 0.05;
+  stroke-dasharray: 0.16 0.1;
+  stroke-linejoin: round;
+}
+
+.fv-zoom {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  display: flex;
+  gap: 6px;
+}
+
+.fv-zoom button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 14px;
+  border: 1.5px solid var(--fv-border);
+  border-radius: 12px;
+  background: var(--fv-panel);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.fv-zoom .fv-zoom-step {
+  width: 44px;
+  padding: 0;
+}
+
+/* A button that can do nothing stays readable over the picture. */
+.fv .fv-zoom button:disabled {
+  opacity: 1;
+  color: color-mix(in srgb, var(--fv-muted) 55%, var(--fv-panel));
+}
+
+.fv-tip {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  max-width: calc(100% - 220px);
+  margin: 0;
+  padding: 10px 14px;
+  border: 1.5px solid var(--fv-border);
+  border-radius: 12px;
+  background: var(--fv-panel);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fv-muted);
+  pointer-events: none;
+}
+
+/* What the picked part is */
+.fv-about {
+  flex: 0 0 340px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 18px 20px 20px;
+  overflow-y: auto;
+  border-left: 1.5px solid var(--fv-border);
+  background: var(--fv-panel);
+}
+
+.fv-about h2,
+.fv-about h4 {
+  margin: 2px 0 0;
+  font-size: 22px;
+  line-height: 1.25;
+  font-weight: 800;
+}
+
+.fv-about-head {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.fv-close {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1.5px solid var(--fv-border);
+  border-radius: 12px;
+  background: transparent;
+}
+
+.fv-says {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.fv-facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 14px;
+  margin: 0;
+  font-size: 14px;
+}
+
+.fv-facts div {
+  display: contents;
+}
+
+.fv-facts dt {
+  font-weight: 600;
+  color: var(--fv-muted);
+}
+
+.fv-facts dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.fv-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.fv-chips button {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1.5px solid var(--fv-muted);
+  border-radius: 12px;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.fv-none {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--fv-muted);
+}
+
+.fv-about .fv-play {
+  flex: none;
+  margin-top: auto;
+}
+
+.fv-parts {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fv-parts button {
+  display: flex;
+  gap: 2px 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 44px;
+  padding: 4px 12px;
+  border: 1.5px solid var(--fv-border);
+  border-radius: 12px;
+  background: transparent;
+  text-align: left;
+}
+
+.fv-parts b {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.fv-parts small {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fv-muted);
+}
+
+/* Under the whole diagram: every step, and the way back into the flow. */
+.fv-panel.fv-jump {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 14px 28px;
+  align-items: center;
+  padding: 18px 20px;
+}
+
+.fv-jump nav {
+  flex: 999 1 600px;
+  min-width: 0;
+}
+
+.fv-begin {
+  flex: 1 1 220px;
+  max-width: 300px;
+  min-height: 52px;
+  padding: 0 18px;
+  border: 1.5px solid var(--fv-muted);
+  border-radius: 14px;
+  background: transparent;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+/* Steps, explanation and buttons */
+.fv-panel {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 18px 20px 20px;
+  border: 1.5px solid var(--fv-border);
+  border-radius: 18px;
+  background: var(--fv-panel);
+}
+
+.fv-steps {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fv-steps li {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* The line from one step's dot to the next. */
+.fv-steps li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: 15px;
+  left: 50%;
+  width: 100%;
+  height: 2px;
+  background: var(--fv-muted);
+}
+
+.fv-steps li.done:not(:last-child)::before {
+  background: var(--fv-text);
+}
+
+.fv-steps button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  width: 100%;
+  min-height: 56px;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+}
+
+.fv-steps b {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--fv-muted);
+  border-radius: 50%;
+  background: var(--fv-panel);
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--fv-muted);
+}
+
+.fv-steps span {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--fv-muted);
+}
+
+.fv-steps .done b {
+  border-color: var(--fv-text);
+  background: var(--fv-text);
+  color: var(--fv-panel);
+}
+
+.fv-steps .done span {
+  color: var(--fv-text);
+}
+
+/* In explore mode: a step the picked part takes part in. */
+.fv-steps .in b {
+  border-color: var(--fv-text);
+  background: var(--fv-text);
+  color: var(--fv-panel);
+}
+
+.fv-steps .in span {
+  font-weight: 800;
+  color: var(--fv-text);
+}
+
+.fv-steps .on b {
+  border-color: var(--fv-accent);
+  background: var(--fv-accent);
+  color: var(--fv-on-accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--fv-accent) 25%, transparent);
+}
+
+.fv-steps .on span {
+  font-weight: 800;
+  color: var(--fv-text);
+}
+
+.fv-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 28px;
+  align-items: flex-start;
+}
+
+.fv-read {
+  flex: 999 1 420px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 28px;
+  align-items: flex-start;
+  min-width: 0;
+  /* Room for the longest step, so the buttons do not move from step to step. */
+  min-height: 11.5em;
+}
+
+.fv-words {
+  flex: 999 1 380px;
+  min-width: 0;
+}
+
+.fv-count {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fv-muted);
+}
+
+.fv-words h2,
+.fv-words h4 {
+  margin: 2px 0 8px;
+  font-size: 22px;
+  line-height: 1.25;
+  font-weight: 800;
+}
+
+.fv-words p:not(.fv-count) {
+  margin: 0 0 8px;
+  max-width: 62ch;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.fv-key {
+  flex: 1 1 240px;
+  max-width: 320px;
+  padding: 14px 16px;
+  border: 1.5px solid var(--fv-border);
+  border-radius: 14px;
+  background: var(--fv-stage);
+}
+
+.fv-key p:not(.fv-count) {
+  margin: 4px 0 0;
+  font-size: 15px;
+  line-height: 1.45;
+  font-weight: 600;
+}
+
+.fv-controls {
+  flex: 1 1 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 340px;
+}
+
+.fv-next {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 58px;
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--fv-accent);
+  text-align: left;
+}
+
+.fv .fv-next {
+  color: var(--fv-on-accent);
+}
+
+.fv-next span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.fv-next b {
+  font-size: 17px;
+  line-height: 1.2;
+  font-weight: 800;
+}
+
+.fv-next small {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.fv-next svg {
+  flex: none;
+}
+
+.fv-more {
+  display: flex;
+  gap: 8px;
+}
+
+.fv-more button {
+  flex: 1 1 0;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 1.5px solid var(--fv-muted);
+  border-radius: 12px;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.fv-more button[aria-pressed='true'] {
+  border-color: var(--fv-accent);
+  box-shadow: inset 0 0 0 1px var(--fv-accent);
+}
+
+/* Before the first step there is nothing to go back to or replay: the whole diagram is offered. */
+.fv-more .fv-whole {
+  display: none;
+  flex-grow: 2;
+}
+
+.fv-more.at-start .fv-whole {
+  display: flex;
+}
+
+.fv-more.at-start .fv-stepping {
+  display: none;
+}
+
+.fv-hint {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fv-muted);
+}
+
+/* Too narrow for the panel beside the diagram: it goes under it. */
+@container (max-width: 860px) {
+  .fv-stage.exploring {
+    flex-direction: column;
+    height: auto;
+  }
+
+  .fv-stage.exploring .fv-view {
+    flex: none;
+    height: clamp(260px, 40vh, 440px);
+  }
+
+  .fv-about {
+    flex: none;
+    overflow-y: visible;
+    border-left: 0;
+    border-top: 1.5px solid var(--fv-border);
+  }
+
+  .fv-about .fv-play {
+    margin-top: 0;
+  }
+}
+
+/* A phone: title, diagram, dots without names, explanation, and a bar of buttons. */
+@container (max-width: 640px) {
+  .fv-head {
+    gap: 8px 12px;
+  }
+
+  .fv-titles h1,
+  .fv-titles h3 {
+    font-size: 17px;
+    line-height: 1.25;
+  }
+
+  .fv-titles p {
+    display: none;
+  }
+
+  .fv-themes {
+    display: none;
+  }
+
+  .fv-theme-pick {
+    display: inline-flex;
+  }
+
+  .fv-mode button {
+    padding: 0 16px;
+  }
+
+  .fv-stage {
+    height: clamp(200px, 30vh, 280px);
+    border-radius: 16px;
+  }
+
+  .fv-view {
+    padding: 6px;
+  }
+
+  /* A phone is pinched, so only Fit is offered, and the tip is in the panel. */
+  .fv-zoom {
+    right: 8px;
+    bottom: 8px;
+  }
+
+  .fv-zoom .fv-zoom-step,
+  .fv-tip {
+    display: none;
+  }
+
+  .fv-about h2,
+  .fv-about h4 {
+    font-size: 19px;
+  }
+
+  .fv-says {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .fv-panel.fv-jump {
+    gap: 8px;
+    padding: 0;
+  }
+
+  .fv-jump nav {
+    flex-basis: 100%;
+  }
+
+  .fv-begin {
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  .fv-panel {
+    gap: 8px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .fv-steps li:not(:last-child)::before {
+    top: 21px;
+  }
+
+  .fv-steps button {
+    justify-content: center;
+    min-height: 44px;
+    padding: 0;
+  }
+
+  .fv-steps b {
+    width: 26px;
+    height: 26px;
+    background: var(--fv-page);
+    font-size: 12px;
+    color: var(--fv-text);
+  }
+
+  .fv-steps .done b {
+    background: var(--fv-text);
+    color: var(--fv-page);
+  }
+
+  .fv-steps .on b {
+    background: var(--fv-accent);
+    color: var(--fv-on-accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--fv-accent) 25%, transparent);
+  }
+
+  .fv-steps span {
+    display: none;
+  }
+
+  .fv-row {
+    gap: 12px;
+  }
+
+  .fv-read {
+    flex-basis: 100%;
+    gap: 10px;
+    min-height: 0;
+    padding: 0 4px;
+  }
+
+  .fv-words h2,
+  .fv-words h4 {
+    font-size: 19px;
+  }
+
+  .fv-words p:not(.fv-count) {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .fv-key {
+    flex-basis: 100%;
+    max-width: none;
+    padding: 10px 14px;
+  }
+
+  .fv-key p:not(.fv-count) {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  /* The buttons stay at the bottom of the screen while the words scroll. */
+  .fv-controls {
+    position: sticky;
+    bottom: 8px;
+    flex: 1 1 100%;
+    flex-direction: row;
+    max-width: none;
+    padding: 8px;
+    border: 1.5px solid var(--fv-border);
+    border-radius: 18px;
+    background: var(--fv-panel);
+  }
+
+  .fv-more {
+    order: -1;
+    flex: none;
+  }
+
+  .fv-more button {
+    flex: 0 0 52px;
+    height: 52px;
+    padding: 0;
+    border-radius: 14px;
+  }
+
+  .fv-more svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .fv-more span,
+  .fv-more .fv-all,
+  .fv-more.at-start .fv-whole,
+  .fv-hint {
+    display: none;
+  }
+
+  /* The bar keeps Back and Replay before the first step too. */
+  .fv-more.at-start .fv-stepping {
+    display: flex;
+  }
+
+  .fv-next {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 52px;
+    padding: 0 16px;
+  }
+
+  .fv-next b {
+    font-size: 16px;
+  }
+
+  .fv-next small {
+    font-size: 12px;
+  }
+}
+
+/* A page that is only the viewer. */
+.fv-page {
+  min-height: 100vh;
+  padding: clamp(10px, 2vw, 24px);
+  padding-top: clamp(10px, 1.6vw, 20px);
+  background: var(--fv-page);
+  color: var(--fv-text);
+  font-family: var(--fv-font);
+}
+
+.fv-page > * {
+  max-width: 1400px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.fv-foot {
+  margin-top: 14px;
+  margin-bottom: 0;
+  font-size: 13px;
+  color: var(--fv-muted);
+}
+
+.fv-foot a {
+  color: inherit;
+}
+
+.fv-page > .lp-problems {
+  margin-bottom: 14px;
+}

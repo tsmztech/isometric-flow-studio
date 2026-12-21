@@ -1,0 +1,6 @@
+# Keep every text file LF in the repository and in checkouts, on every system.
+* text=auto eol=lf
+
+# Pictures for the README are never text.
+*.png binary
+*.gif binary

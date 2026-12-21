@@ -1,0 +1,90 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: test (node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        # package.json promises Node >= 22; cover every LTS line from there.
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+  install-smoke:
+    # The real ship path: npm pack -> set a scratch folder up from the tarball ->
+    # check every fixture scene and build its page with the installed copy.
+    # No video is rendered here: that needs a browser, ffmpeg and the voice model.
+    name: install smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+      - name: Pack
+        run: npm pack --pack-destination "$RUNNER_TEMP"
+      - name: Set a scratch folder up from the tarball
+        run: |
+          IFS_INSTALL_SPEC="$(ls "$RUNNER_TEMP"/isometric-flow-studio-*.tgz)" \
+            node bin/ifs.js --target "$RUNNER_TEMP/scratch"
+      - name: Verify what the installer made
+        working-directory: ${{ runner.temp }}/scratch
+        run: |
+          for f in \
+            package.json \
+            .gitignore \
+            node_modules/isometric-flow-studio/package.json \
+            .claude/skills/diagram/SKILL.md \
+            .claude/skills/diagram/scene-format.md; do
+            test -f "$f" || { echo "missing $f"; exit 1; }
+          done
+          test -d projects || { echo "missing projects/"; exit 1; }
+          # The voice is left out of the first install on purpose.
+          if [ -d node_modules/kokoro-js ]; then
+            echo "kokoro-js was installed with the framework"; exit 1
+          fi
+          npx ifs --version
+      - name: Check every fixture scene and build its page
+        working-directory: ${{ runner.temp }}/scratch
+        run: |
+          set -euo pipefail
+          found=0
+          for scene in "$GITHUB_WORKSPACE"/test/fixtures/*/scene.json; do
+            [ -f "$scene" ] || continue
+            found=1
+            name=$(basename "$(dirname "$scene")")
+            mkdir -p "projects/$name"
+            cp "$scene" "projects/$name/scene.json"
+            npx ifs check "$name" --no-pictures
+            npx ifs page "$name"
+            test -s "projects/$name/site/$name.html" || { echo "no page for $name"; exit 1; }
+          done
+          [ "$found" = 1 ] || { echo "test/fixtures holds no scene"; exit 1; }

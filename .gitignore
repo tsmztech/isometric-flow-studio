@@ -1,0 +1,14 @@
+node_modules
+dist
+.DS_Store
+*.local
+*.tgz
+
+# Claude Code files are not part of this repository
+CLAUDE.md
+.claude/
+
+# everything a user or a test run makes
+projects/
+check/
+site/

@@ -1,0 +1,61 @@
+{
+  "name": "isometric-flow-studio",
+  "version": "0.1.0",
+  "description": "Isometric step-by-step diagrams from a prompt: a shareable one-file page and a narrated video, written by a skill for Claude Code",
+  "keywords": [
+    "isometric",
+    "diagram",
+    "architecture-diagram",
+    "explainer",
+    "svg",
+    "react",
+    "remotion",
+    "claude-code",
+    "skill"
+  ],
+  "author": "Tapas Mukherjee",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tsmztech/isometric-flow-studio.git"
+  },
+  "homepage": "https://github.com/tsmztech/isometric-flow-studio#readme",
+  "bugs": {
+    "url": "https://github.com/tsmztech/isometric-flow-studio/issues"
+  },
+  "bin": {
+    "ifs": "bin/ifs.js"
+  },
+  "files": [
+    "bin",
+    "scripts",
+    "src",
+    "skill",
+    "docs/scene-format.md",
+    "tsconfig.json"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@remotion/bundler": "4.0.547",
+    "@remotion/renderer": "4.0.547",
+    "@vitejs/plugin-react": "^6.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "4.0.547",
+    "vite": "^8.3.8",
+    "vite-plugin-singlefile": "^2.3.4"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "kokoro-js": "^1.2.1",
+    "typescript": "^7.0.2"
+  }
+}

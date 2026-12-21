@@ -1,0 +1,56 @@
+/*
+ * The web player's own chrome. Every colour comes from the theme, through the
+ * custom properties the player sets on its root. Nothing here moves by itself:
+ * what matters to the diagram is drawn from the time the player holds.
+ */
+
+/* A page that is only the player. */
+.lp-page {
+  min-height: 100vh;
+  padding: clamp(10px, 2.5vw, 32px);
+  background: var(--lp-page);
+  font-family: var(--lp-font);
+}
+
+.lp-page > * {
+  max-width: 1320px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.lp-foot {
+  margin-top: 16px;
+  margin-bottom: 0;
+  font-size: 13px;
+  color: var(--lp-muted);
+}
+
+.lp-foot a {
+  color: inherit;
+}
+
+/* What is wrong with a project's scene, above the player or in its place. */
+
+.lp-problems {
+  padding: 14px 18px;
+  border: 1.5px solid var(--lp-fail);
+  border-radius: 14px;
+  background: var(--lp-stage);
+  color: var(--lp-text);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.lp-problems h2 {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+
+.lp-problems code {
+  font-size: 14px;
+}
+
+.lp-problems ul {
+  margin: 0;
+  padding-left: 20px;
+}

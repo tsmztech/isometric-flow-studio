@@ -1,0 +1,97 @@
+{
+  "title": "Signing in with an identity provider",
+  "subtitle": "One account, and no new password",
+  "intro": "Many websites let you sign in with an account you already have somewhere else. This flow shows how the website learns who you are without ever seeing your password.",
+  "elements": [
+    {
+      "id": "browser",
+      "kind": "browser",
+      "at": [0, 0],
+      "label": "Browser",
+      "description": "The user's browser, with the website open in it."
+    },
+    {
+      "id": "site",
+      "kind": "server",
+      "at": [3, 0],
+      "label": "Website",
+      "hidden": true,
+      "description": "The website the user wants to sign in to. It never sees the user's password."
+    },
+    {
+      "id": "provider",
+      "kind": "identity-provider",
+      "at": [0, 3],
+      "label": "Identity provider",
+      "hidden": true,
+      "description": "A separate service where the user already has an account. It confirms who the user is."
+    },
+    {
+      "id": "sessions",
+      "kind": "cache",
+      "at": [6, 0],
+      "label": "Session store",
+      "hidden": true,
+      "description": "Where the website keeps a record of each signed-in visit, called a session."
+    }
+  ],
+  "links": [
+    { "id": "visit", "from": "browser", "to": "site" },
+    { "id": "auth", "from": "browser", "to": "provider" },
+    { "id": "exchange", "from": "site", "to": "provider", "hidden": true },
+    { "id": "save", "from": "site", "to": "sessions" }
+  ],
+  "steps": [
+    {
+      "name": "Choose",
+      "title": "The user picks a provider",
+      "text": "The user clicks Sign in on the website and picks a provider from the list.",
+      "beats": [{ "show": "site" }, { "send": "visit" }]
+    },
+    {
+      "name": "Redirect",
+      "title": "The website sends the browser away",
+      "text": "The website sends the browser to the identity provider.",
+      "beats": [
+        { "send": { "along": "visit", "what": "reply" } },
+        { "show": "provider" },
+        { "send": "auth" }
+      ]
+    },
+    {
+      "name": "Sign in",
+      "title": "The user signs in at the provider",
+      "text": "The user signs in at the provider. The password never reaches the website.",
+      "keyPoint": "The password is typed at the provider and nowhere else.",
+      "beats": [{ "focus": ["browser", "provider", "auth"] }, { "send": "auth" }]
+    },
+    {
+      "name": "Return",
+      "title": "The browser comes back with a code",
+      "text": "The provider sends the browser back to the website with a one-time code.",
+      "beats": [{ "send": { "along": "auth", "what": "reply" } }, { "send": "visit" }]
+    },
+    {
+      "name": "Exchange",
+      "title": "The website swaps the code",
+      "text": "The website swaps that code with the provider, server to server. In return it gets the user's identity.",
+      "keyPoint": "The code is useless on its own: only the website can swap it.",
+      "beats": [
+        { "show": "exchange" },
+        { "focus": ["site", "provider", "exchange"] },
+        { "send": "exchange" },
+        { "send": { "along": "exchange", "what": "reply" } }
+      ]
+    },
+    {
+      "name": "Logged in",
+      "title": "The website starts a session",
+      "text": "The website starts a session, and the user is in.",
+      "beats": [
+        { "show": "sessions" },
+        { "send": "save" },
+        { "send": { "along": "visit", "what": "reply" } }
+      ]
+    }
+  ]
+}
