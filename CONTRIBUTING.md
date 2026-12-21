@@ -72,7 +72,7 @@ Releases are published from GitHub Actions, never from a laptop. npm authenticat
 
 1. Open a pull request that bumps the version in `package.json` (and `package-lock.json`, with `npm version X.Y.Z --no-git-tag-version`) and turns the `[Unreleased]` section of `CHANGELOG.md` into `## [X.Y.Z] - YYYY-MM-DD`. Merge it.
 2. On GitHub go to **Actions → Release → Run workflow**, branch `main`, enter the same version, tick **dry_run**. This runs the tests and `npm publish --dry-run` only.
-3. Run it again without dry_run. The workflow publishes to npm with provenance, tags `vX.Y.Z`, and creates the GitHub release from that version's changelog section.
+3. Run it again without dry_run. The workflow publishes to npm, tags `vX.Y.Z`, and creates the GitHub release from that version's changelog section.
 
 The workflow refuses to run if the version does not match `package.json`, if the changelog has no section for it, or if the tag or the npm version already exists.
 

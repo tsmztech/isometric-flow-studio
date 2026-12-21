@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-20
+
 First public release.
 
 ### Added
@@ -12,6 +14,8 @@ First public release.
 - The `ifs` command: `check` (a report and a picture of every step), `page` (the diagram as one HTML file that opens from disk), `video` (a narrated video in 16:9, 1:1 or 9:16) and `narrate` (the narration alone).
 - The rendering library: isometric elements drawn as SVG, three themes (`playroom`, `night-shift`, `drafting`) and two render styles (solid and hollow).
 - The scene format and its guide, `docs/scene-format.md`.
+- Videos carry a quiet corner line and a closing card naming the project; `--no-mark` leaves both out.
 - The narration voice (`kokoro-js`) is left out of the first install and installs itself the first time a video is asked for.
 
-[Unreleased]: https://github.com/tsmztech/isometric-flow-studio/commits/main
+[Unreleased]: https://github.com/tsmztech/isometric-flow-studio/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/tsmztech/isometric-flow-studio/releases/tag/v0.1.0
