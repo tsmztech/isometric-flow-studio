@@ -8,7 +8,7 @@ dist
 CLAUDE.md
 .claude/
 
-# everything a user or a test run makes
-projects/
-check/
-site/
+# everything a user or a test run makes, at the top of the folder only
+/projects/
+/check/
+/site/
