@@ -25,6 +25,8 @@ export type ProjectVideoProps = {
   style: RenderStyle;
   /** How the frame around the diagram is laid out. */
   frame?: FrameStyle;
+  /** The corner line and the closing card: on unless this is false. */
+  mark?: boolean;
 };
 
 /**
@@ -38,6 +40,7 @@ export function ProjectVideo({
   theme,
   style,
   frame: layout,
+  mark,
 }: ProjectVideoProps) {
   const frame = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
@@ -55,6 +58,7 @@ export function ProjectVideo({
         width={width}
         height={height}
         frame={frameOf({ frame: layout })}
+        mark={mark !== false}
       />
       {plan.clips.map((clip) => (
         <Sequence

@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { Diagram, type RenderStyle, type Theme, type View } from '../lib';
+import { MARK, MarkCard, MarkLine } from './Mark';
 import type { VideoPlan } from './plan';
 
 /**
@@ -85,6 +86,8 @@ export interface ProjectFrameProps {
   width: number;
   height: number;
   frame?: FrameStyle;
+  /** The corner line and the closing card. Left out only when asked. */
+  mark?: boolean;
 }
 
 /**
@@ -100,6 +103,7 @@ export function ProjectFrame({
   width,
   height,
   frame = 'classic',
+  mark = true,
 }: ProjectFrameProps) {
   const L = frameLayout(width, height, frame);
   const { s } = L;
@@ -178,6 +182,11 @@ export function ProjectFrame({
         {caption.text}
       </p>
     );
+
+  // Over the diagram, a wide frame has room for the corner line beside the
+  // caption; a narrower one has it under the caption, in the frame's margin.
+  const beside = mark && frame === 'overlay' && !L.stacked;
+  const below = mark && frame === 'overlay' && L.stacked;
 
   const full = width - 2 * L.pad;
   let chrome: ReactNode;
@@ -326,7 +335,7 @@ export function ProjectFrame({
               position: 'absolute',
               left: L.inset,
               right: L.inset,
-              bottom: L.inset,
+              bottom: L.inset + (below ? 8 * s : 0),
               display: 'flex',
               justifyContent: 'center',
             }}
@@ -334,7 +343,7 @@ export function ProjectFrame({
             <div
               style={{
                 ...panel,
-                maxWidth: L.tall ? '100%' : '80%',
+                maxWidth: beside ? width - 2 * (L.inset + MARK.room * s) : L.tall ? '100%' : '80%',
                 padding: `${14 * s}px ${26 * s}px`,
                 borderRadius: 22 * s,
               }}
@@ -450,6 +459,19 @@ export function ProjectFrame({
       )}
 
       {chrome}
+
+      {mark && (
+        <MarkLine
+          theme={theme}
+          size={(below ? 15 : 19) * s}
+          style={
+            frame === 'overlay'
+              ? { right: L.inset + 4 * s, bottom: below ? 6 * s : L.inset + 6 * s }
+              : { right: L.stage.x + 20 * s, bottom: height - L.stage.y - L.stage.height + 16 * s }
+          }
+        />
+      )}
+      {mark && time > plan.seconds && <MarkCard theme={theme} s={s} since={time - plan.seconds} />}
     </div>
   );
 }

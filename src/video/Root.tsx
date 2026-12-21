@@ -2,6 +2,7 @@ import { Composition } from 'remotion';
 import { CheckPicture, PICTURE, type CheckPictureProps } from '../check/Picture';
 import type { Scene } from '../lib';
 import { ProjectVideo, type ProjectVideoProps } from './ProjectVideo';
+import { MARK } from './Mark';
 import { FORMATS, FPS, planFor } from './narrations';
 
 /**
@@ -46,11 +47,15 @@ export function Root() {
           fps={FPS}
           durationInFrames={1}
           defaultProps={defaults}
-          // The video is as long as its narration makes it.
+          // The video is as long as its narration makes it, and the closing card follows.
           calculateMetadata={({ props }) => ({
             durationInFrames: Math.max(
               1,
-              Math.ceil(planFor(props, f.width, f.height).seconds * FPS),
+              Math.ceil(
+                (planFor(props, f.width, f.height).seconds +
+                  (props.mark === false ? 0 : MARK.card)) *
+                  FPS,
+              ),
             ),
           })}
         />

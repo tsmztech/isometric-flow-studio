@@ -66,6 +66,7 @@ The commands the skill runs, which you can run yourself:
 
 A project is a folder in projects/ holding a scene.json. check and page also
 take a path to any scene .json file. --theme= and --style= choose the look.
+A video carries a small corner line and a closing card; --no-mark leaves them out.
 
   --help, -h       this text
   --version, -v    the version

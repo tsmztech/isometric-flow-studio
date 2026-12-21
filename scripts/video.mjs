@@ -10,6 +10,9 @@
  * files go to projects/<name>/video/<name>-<size>.mp4, with the theme and
  * style in the name when they are not the usual ones.
  *
+ * A video carries a small "Isometric Flow Studio by TSMZ" line in a corner
+ * and a closing card of two and a half seconds. --no-mark leaves both out.
+ *
  * The narration is recorded first when there is none, or when the scene's
  * text has changed since it was recorded (`ifs narrate`, with --voice= for
  * another of Kokoro's voices). Recordings of your own, measured with
@@ -108,6 +111,7 @@ const inputProps = {
   narration,
   theme,
   style,
+  mark: !flags.includes('--no-mark'),
 };
 const outDir = videosOf(name);
 mkdirSync(outDir, { recursive: true });

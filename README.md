@@ -100,7 +100,7 @@ The skill runs these for you. You can run them yourself too.
 | `npx ifs video <project> [16x9 1x1 9x16 \| all]` | Renders a narrated video. |
 | `npx ifs narrate <project>` | Records the narration alone. `--voice=` and `--speed=` change it. |
 
-`--theme=` takes `playroom`, `night-shift` or `drafting`. `--style=` takes `solid` or `hollow`. `check` and `page` also take a path to any scene `.json` file.
+`--theme=` takes `playroom`, `night-shift` or `drafting`. `--style=` takes `solid` or `hollow`. A video carries a small "Isometric Flow Studio by TSMZ" line in a corner and a short closing card; `--no-mark` leaves both out. `check` and `page` also take a path to any scene `.json` file.
 
 To write or change a scene by hand, the format is described in [docs/scene-format.md](docs/scene-format.md).
 
