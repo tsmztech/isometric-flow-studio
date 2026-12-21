@@ -1,6 +1,6 @@
 {
   "name": "isometric-flow-studio",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Isometric step-by-step diagrams from a prompt: a shareable one-file page and a narrated video, written by a skill for Claude Code",
   "keywords": [
     "isometric",

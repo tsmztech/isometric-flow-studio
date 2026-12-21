@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-21
+
+### Changed
+- Remotion 4.0.550 and TypeScript 7.1.2.
+- Releases are published from GitHub Actions with npm trusted publishing.
+
 ## [0.1.0] - 2026-12-20
 
 First public release.
@@ -17,5 +23,6 @@ First public release.
 - Videos carry a quiet corner line and a closing card naming the project; `--no-mark` leaves both out.
 - The narration voice (`kokoro-js`) is left out of the first install and installs itself the first time a video is asked for.
 
-[Unreleased]: https://github.com/tsmztech/isometric-flow-studio/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/tsmztech/isometric-flow-studio/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/tsmztech/isometric-flow-studio/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/tsmztech/isometric-flow-studio/releases/tag/v0.1.0
