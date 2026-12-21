@@ -43,12 +43,12 @@
     "test": "node --test test/*.test.js"
   },
   "dependencies": {
-    "@remotion/bundler": "4.0.547",
-    "@remotion/renderer": "4.0.547",
+    "@remotion/bundler": "4.0.550",
+    "@remotion/renderer": "4.0.550",
     "@vitejs/plugin-react": "^6.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "remotion": "4.0.547",
+    "remotion": "4.0.550",
     "vite": "^8.3.8",
     "vite-plugin-singlefile": "^2.3.4"
   },
