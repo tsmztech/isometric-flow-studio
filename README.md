@@ -20,6 +20,15 @@
 
 Nothing is drawn by hand and nothing is sent to a drawing service. The diagram is data, and the same data makes the page and the video.
 
+## Explore the elements and themes
+
+Want to see what a diagram can hold before you make one? **[Open the explorer](https://tsmztech.github.io/isometric-flow-studio/)**. It runs in your browser, with nothing to install:
+
+- all 98 elements, with search, their options, and a name to copy into your prompt;
+- the three themes and two styles, side by side;
+- the lines, groups, labels and motion a diagram can use;
+- a finished diagram to step through.
+
 ## Quickstart
 
 Run this in the folder where your diagrams will live. An empty folder works.

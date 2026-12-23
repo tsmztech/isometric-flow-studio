@@ -4,6 +4,9 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+- The explorer, a web page showing every element, theme, style, line and motion: https://tsmztech.github.io/isometric-flow-studio/. The README links to it.
+
 ## [0.1.1] - 2026-12-21
 
 ### Changed
