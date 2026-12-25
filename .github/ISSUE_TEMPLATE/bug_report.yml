@@ -12,7 +12,7 @@ body:
       label: Which part
       options:
         - Setting a folder up (npx isometric-flow-studio)
-        - The /diagram skill
+        - The /ifs-diagram skill
         - ifs check
         - ifs page
         - ifs video
@@ -49,7 +49,7 @@ body:
       label: Steps to reproduce
       placeholder: |
         1. npx isometric-flow-studio@latest
-        2. /diagram how a password reset works
+        2. /ifs-diagram how a password reset works
         3. ...
     validations:
       required: true

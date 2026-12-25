@@ -1,5 +1,5 @@
 ---
-name: diagram
+name: ifs-diagram
 description: Make or change an isometric step-by-step diagram in this folder from a prompt, a script, or an existing diagram (a picture or Mermaid). Confirms a project name, writes projects/<name>/scene.json, checks it, builds its page as a single HTML file and hands over a link to it and, when asked, renders it to video. Everything made for a project stays in its folder. Use when the user asks for a diagram, a flow or an explainer of how something works, gives an architecture diagram to redraw, asks to change one that is in projects/, or asks for a video of one.
 ---
 
@@ -17,7 +17,7 @@ Every project has a folder of its own, `projects/<name>/`, and everything made f
 
 The commands write all but the first. Put nothing that belongs to a project anywhere else.
 
-Read `scene-format.md`, which is beside this file (`.claude/skills/diagram/scene-format.md`), in full before you write anything. It is the guide to the format and this skill does not repeat it. You need not read the framework's type file, `node_modules/isometric-flow-studio/src/lib/scene/types.ts`, as well: open it only when the guide leaves a question about a field open, or the check names a field you do not know. If the two disagree, the type file is right.
+Read `scene-format.md`, which is beside this file (`.claude/skills/ifs-diagram/scene-format.md`), in full before you write anything. It is the guide to the format and this skill does not repeat it. You need not read the framework's type file, `node_modules/isometric-flow-studio/src/lib/scene/types.ts`, as well: open it only when the guide leaves a question about a field open, or the check names a field you do not know. If the two disagree, the type file is right.
 
 ## The order of work
 

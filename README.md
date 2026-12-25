@@ -40,22 +40,22 @@ npx isometric-flow-studio@latest
 Then open Claude Code in that folder and ask:
 
 ```
-/diagram how a password reset works
+/ifs-diagram how a password reset works
 ```
 
 The skill shows a short plan and a name for the project, and waits for your go. Then it writes the diagram, checks it, and hands you a link to the page.
 
-The command sets up five things, all inside the folder: a `package.json`, the framework in `node_modules/`, the skill in `.claude/skills/diagram/`, an empty `projects/` folder, and a `.gitignore` that keeps `node_modules/` out of git. A `.gitignore` that is already there is left as it is. If Claude Code was already open there, start a new session so that it finds the skill.
+The command sets up five things, all inside the folder: a `package.json`, the framework in `node_modules/`, the skill in `.claude/skills/ifs-diagram/`, an empty `projects/` folder, and a `.gitignore` that keeps `node_modules/` out of git. A `.gitignore` that is already there is left as it is. If Claude Code was already open there, start a new session so that it finds the skill.
 
 ## What you can ask for
 
 | You give | What happens |
 |----------|--------------|
-| A prompt: `/diagram how a CDN serves an image` | The skill chooses the parts and the steps. |
+| A prompt: `/ifs-diagram how a CDN serves an image` | The skill chooses the parts and the steps. |
 | A script: the text someone will read or hear | The steps follow your words, in your order. |
 | A diagram you have: a picture or Mermaid | Its boxes, lines and groups are redrawn, and steps are added. |
-| A change: `/diagram in checkout, add a cache before the database` | The project is changed, checked and built again. |
-| A video: `/diagram make a video of checkout` | The narration is recorded and the video rendered. |
+| A change: `/ifs-diagram in checkout, add a cache before the database` | The project is changed, checked and built again. |
+| A video: `/ifs-diagram make a video of checkout` | The narration is recorded and the video rendered. |
 
 A diagram holds at most 15 parts and 12 steps, so that every step stays readable.
 
@@ -116,7 +116,7 @@ To write or change a scene by hand, the format is described in [docs/scene-forma
 ## What you need
 
 - **Node.js 22 or later.**
-- **Claude Code**, for the `/diagram` skill. The commands work without it on a scene you write yourself.
+- **Claude Code**, for the `/ifs-diagram` skill. The commands work without it on a scene you write yourself.
 - **ffmpeg**, for video only.
 - **Disk space.** The first check downloads the browser that takes the pictures, about 140 MB. With the voice and its model the folder comes to about 1.4 GB.
 
