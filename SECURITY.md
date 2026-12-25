@@ -19,9 +19,9 @@ Reporters are credited in the release notes unless they prefer to stay anonymous
 
 ## Scope
 
-Isometric Flow Studio is an installer (`bin/ifs.js`), four commands (`scripts/`), a rendering library (`src/`) and a skill for Claude Code (`skill/diagram/`). Everything runs on the user's own machine. Reports that matter most:
+Isometric Flow Studio is an installer (`bin/ifs.js`), four commands (`scripts/`), a rendering library (`src/`) and a skill for Claude Code (`skill/ifs-diagram/`). Everything runs on the user's own machine. Reports that matter most:
 
-- The installer writing or deleting files outside what it owns in the target folder: `package.json` (made only when missing), `node_modules/`, `.claude/skills/diagram/`, `projects/` (made only when missing) and `.gitignore` (made only when missing).
+- The installer writing or deleting files outside what it owns in the target folder: `package.json` (made only when missing), `node_modules/`, `.claude/skills/ifs-diagram/`, `projects/` (made only when missing) and `.gitignore` (made only when missing).
 - A command writing outside the project's own folder in `projects/`, or a `scene.json` that makes a command run code or read files it should not.
 - A page (`projects/<name>/site/<name>.html`) that loads anything from the network or runs content from a scene as script.
 - Skill content that would lead Claude Code to send data away, run destructive commands, or act outside making a diagram.

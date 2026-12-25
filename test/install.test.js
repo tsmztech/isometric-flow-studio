@@ -46,11 +46,11 @@ test('sets an empty folder up', () => {
   assert.equal(manifest.private, true);
   assert.ok(manifest.dependencies['isometric-flow-studio']);
   assert.ok(existsSync(join(at, 'node_modules', 'isometric-flow-studio', 'package.json')));
-  assert.ok(existsSync(join(at, '.claude', 'skills', 'diagram', 'SKILL.md')));
-  assert.ok(existsSync(join(at, '.claude', 'skills', 'diagram', 'scene-format.md')));
+  assert.ok(existsSync(join(at, '.claude', 'skills', 'ifs-diagram', 'SKILL.md')));
+  assert.ok(existsSync(join(at, '.claude', 'skills', 'ifs-diagram', 'scene-format.md')));
   assert.ok(existsSync(join(at, 'projects')));
   assert.equal(readFileSync(join(at, '.gitignore'), 'utf8'), 'node_modules/\n');
-  assert.match(done.stdout, /\/diagram/);
+  assert.match(done.stdout, /\/ifs-diagram/);
 });
 
 test('keeps a .gitignore that is there', () => {
@@ -77,9 +77,9 @@ test('a second run renews the skill and leaves projects alone', () => {
   const scene = join(at, 'projects', 'mine', 'scene.json');
   mkdirSync(dirname(scene), { recursive: true });
   writeFileSync(scene, '{"elements":[]}');
-  const stale = join(at, '.claude', 'skills', 'diagram', 'old-file.md');
+  const stale = join(at, '.claude', 'skills', 'ifs-diagram', 'old-file.md');
   writeFileSync(stale, 'from an earlier version');
-  const skill = join(at, '.claude', 'skills', 'diagram', 'SKILL.md');
+  const skill = join(at, '.claude', 'skills', 'ifs-diagram', 'SKILL.md');
   writeFileSync(skill, 'changed by hand');
 
   assert.equal(run(at, 'install').status, 0);
@@ -92,7 +92,7 @@ test('--target sets another folder up, making it when it is not there', () => {
   const from = folder('elsewhere');
   const at = join(work, 'made-by-target');
   assert.equal(run(from, '--target', at).status, 0);
-  assert.ok(existsSync(join(at, '.claude', 'skills', 'diagram', 'SKILL.md')));
+  assert.ok(existsSync(join(at, '.claude', 'skills', 'ifs-diagram', 'SKILL.md')));
   assert.ok(!existsSync(join(from, 'package.json')));
 });
 

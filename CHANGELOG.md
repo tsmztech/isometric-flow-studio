@@ -4,6 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-24
+
+### Changed
+- The skill is now `/ifs-diagram`, in `.claude/skills/ifs-diagram/`. It was `/diagram`. The new name matches the `ifs` command and keeps clear of other skills called `diagram`. In a folder set up with an earlier version, delete `.claude/skills/diagram/` by hand; the installer does not remove it.
+
 ### Added
 - The explorer, a web page showing every element, theme, style, line and motion: https://tsmztech.github.io/isometric-flow-studio/. The README links to it.
 
@@ -26,6 +31,7 @@ First public release.
 - Videos carry a quiet corner line and a closing card naming the project; `--no-mark` leaves both out.
 - The narration voice (`kokoro-js`) is left out of the first install and installs itself the first time a video is asked for.
 
-[Unreleased]: https://github.com/tsmztech/isometric-flow-studio/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/tsmztech/isometric-flow-studio/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/tsmztech/isometric-flow-studio/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/tsmztech/isometric-flow-studio/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/tsmztech/isometric-flow-studio/releases/tag/v0.1.0

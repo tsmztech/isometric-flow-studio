@@ -62,8 +62,8 @@ jobs:
             package.json \
             .gitignore \
             node_modules/isometric-flow-studio/package.json \
-            .claude/skills/diagram/SKILL.md \
-            .claude/skills/diagram/scene-format.md; do
+            .claude/skills/ifs-diagram/SKILL.md \
+            .claude/skills/ifs-diagram/scene-format.md; do
             test -f "$f" || { echo "missing $f"; exit 1; }
           done
           test -d projects || { echo "missing projects/"; exit 1; }

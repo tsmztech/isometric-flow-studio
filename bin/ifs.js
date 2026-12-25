@@ -9,7 +9,7 @@
  *   npx ifs narrate <project>            record the narration alone
  *
  * Setting a folder up installs this package into it, copies the skill to
- * .claude/skills/diagram/, makes projects/ and, when the folder has none, a
+ * .claude/skills/ifs-diagram/, makes projects/ and, when the folder has none, a
  * .gitignore. Running it again brings the framework and the skill up to date
  * and leaves projects/ and the .gitignore alone.
  *
@@ -56,7 +56,7 @@ Set a folder up, or bring it up to date:
   npx ${pkg.name}@latest [--target <folder>]
 
 Then, in Claude Code in that folder:
-  /diagram how a password reset works
+  /ifs-diagram how a password reset works
 
 The commands the skill runs, which you can run yourself:
   npx ifs check <project>     check a scene; pictures of every step (--no-pictures)
@@ -157,12 +157,12 @@ function install(flags) {
   }
 
   // 3. The skill, replaced whole so that an update leaves no old file behind.
-  const skill = join(target, '.claude', 'skills', 'diagram');
+  const skill = join(target, '.claude', 'skills', 'ifs-diagram');
   rmSync(skill, { recursive: true, force: true });
-  cpSync(join(framework, 'skill', 'diagram'), skill, { recursive: true });
+  cpSync(join(framework, 'skill', 'ifs-diagram'), skill, { recursive: true });
   // The format's guide is kept once in the framework and read from beside the skill.
   cpSync(join(framework, 'docs', 'scene-format.md'), join(skill, 'scene-format.md'));
-  console.log('  put the skill in .claude/skills/diagram/');
+  console.log('  put the skill in .claude/skills/ifs-diagram/');
 
   // 4. Where the diagrams go. Never touched when it is there.
   const projects = join(target, 'projects');
@@ -181,7 +181,7 @@ function install(flags) {
   console.log(`
 Done. Open Claude Code in this folder and ask for a diagram:
 
-  /diagram how a password reset works
+  /ifs-diagram how a password reset works
 
 Each diagram is a folder in projects/, with its page at
 projects/<name>/site/<name>.html: one file that opens from disk.

@@ -8,7 +8,7 @@ Thanks for helping improve Isometric Flow Studio. This is a small project with a
 - `scripts/` holds the four commands the skill runs: `check`, `page`, `video` and `narrate`.
 - `src/lib/` is the rendering library: the elements (`elements/`), the scene format and its layout (`scene/`), the themes (`theme/`) and the two render styles (`render/`).
 - `src/page/` and `src/player/` are the one-file page; `src/video/` is the video; `src/check/` is the report and the pictures of `ifs check`.
-- `skill/diagram/SKILL.md` is the skill. The installer copies it to `.claude/skills/diagram/` in the user's folder.
+- `skill/ifs-diagram/SKILL.md` is the skill. The installer copies it to `.claude/skills/ifs-diagram/` in the user's folder.
 - `docs/scene-format.md` is the guide to writing a scene. `src/lib/scene/types.ts` is the source of truth.
 - The [explorer](https://tsmztech.github.io/isometric-flow-studio/) is a built page on the `gh-pages` branch. The maintainer rebuilds it when the elements, themes or motion change.
 - `test/fixtures/` holds the scenes the tests and CI build. They do not ship with the package.
