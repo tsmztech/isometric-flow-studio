@@ -57,6 +57,7 @@ import { routeScene, type Body, type Routed, type Wire } from './route';
 import { KIND_TONES } from './tones';
 import type { Scene, SceneElement, SceneGroup, SceneLink, SceneNote } from './types';
 import { validateScene } from './validate';
+import { textsBeside } from './words';
 
 /** Corner radius of line bends. The layout and the connectors must agree on it. */
 export const BEND = 0.3;
@@ -474,6 +475,8 @@ function layoutOnce(scene: Scene, unit: number, avoid: boolean, labels: LabelLoo
 
   // --- Lines -----------------------------------------------------------------
   const links = scene.links ?? [];
+  // Text that comes and goes keeps its place while it is away.
+  const texts = textsBeside(scene);
   const wires: Wire[] = [];
   links.forEach((link, index) => {
     const from = list(link.from).filter((id) => byId.has(id));
@@ -750,7 +753,8 @@ function layoutOnce(scene: Scene, unit: number, avoid: boolean, labels: LabelLoo
   const noted = new Set<number>();
   routing.routes.forEach((route, n) => {
     const link = links[route.index];
-    if (!(link.label || link.step !== undefined) || noted.has(route.index)) return;
+    const written = texts[route.index] ?? [];
+    if (!(written.length > 0 || link.step !== undefined) || noted.has(route.index)) return;
     noted.add(route.index);
     const stem = route.kind === 'line' ? route.points : route.trunk;
     const line = centreline(stem, BEND);
@@ -766,7 +770,7 @@ function layoutOnce(scene: Scene, unit: number, avoid: boolean, labels: LabelLoo
     const cands: Candidate[] = [];
     // A note that lies on the floor runs along its line, so it wants a run
     // long enough to hold it, and must keep off the rest of its own line.
-    const lying = onFloor(labels.notes) && Boolean(link.label);
+    const lying = onFloor(labels.notes) && written.length > 0;
     const face = labels.noteFace;
     const own = lines.filter((l) => l.route === n);
     const sides =
@@ -780,12 +784,18 @@ function layoutOnce(scene: Scene, unit: number, avoid: boolean, labels: LabelLoo
       // so that line shows on both sides of it and the picture stays open.
       const room = lying ? Math.max(FLOOR_LEAST_ROOM, run.length * FLOOR_SHARE) : undefined;
       const reach = lying
-        ? (noteLayout(
-            { at: [0, 0], dir: [1, 0], label: link.label, side: 'above', room },
-            unit,
-            labels.notes,
-            face,
-          ).floor?.width ?? 0)
+        ? Math.max(
+            ...written.map(
+              (label) =>
+                noteLayout(
+                  { at: [0, 0], dir: [1, 0], label, side: 'above', room },
+                  unit,
+                  labels.notes,
+                  face,
+                  labels.noteScale,
+                ).floor?.width ?? 0,
+            ),
+          )
         : 0;
       if (lying) {
         const least = Math.min(0.5, (reach / 2 + 0.3) / run.length);
@@ -804,11 +814,16 @@ function layoutOnce(scene: Scene, unit: number, avoid: boolean, labels: LabelLoo
         const at = total > 0 ? nearest(line, target) / total : 0;
         const spot = along(line, at * total);
         for (const side of sides) {
-          const note = noteLayout(
-            { at: spot.at, dir: spot.dir, label: link.label, step: link.step, side, room },
-            unit,
-            labels.notes,
-            face,
+          // Room for every text the line will carry, one at a time.
+          const boxes = (written.length > 0 ? written : [undefined]).flatMap(
+            (label) =>
+              noteLayout(
+                { at: spot.at, dir: spot.dir, label, step: link.step, side, room },
+                unit,
+                labels.notes,
+                face,
+                labels.noteScale,
+              ).boxes,
           );
           let base = order + Math.ceil(away / 2) * 0.4 + (side === 'above' ? 0 : 1);
           if (lying) {
@@ -816,11 +831,11 @@ function layoutOnce(scene: Scene, unit: number, avoid: boolean, labels: LabelLoo
             base += Math.max(0, reach - (room ?? 0)) * 4;
             // Text across another stretch of its own line is as bad as across any line.
             const crossed = own.some(
-              (l) => !onRun(l) && note.boxes.some((box) => segmentMeetsBox(l.a, l.b, 0.06, box)),
+              (l) => !onRun(l) && boxes.some((box) => segmentMeetsBox(l.a, l.b, 0.06, box)),
             );
             if (crossed) base += OVER_LINE * 2;
           }
-          cands.push({ value: { at, side, room }, boxes: note.boxes, base });
+          cands.push({ value: { at, side, room }, boxes, base });
         }
       });
     });

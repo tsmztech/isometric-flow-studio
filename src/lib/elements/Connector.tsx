@@ -33,6 +33,8 @@ export interface LineMotion {
    * a single line with a dot and an arrowhead turns.
    */
   turned?: number;
+  /** How solid the line's label is, for text that comes and goes. Its step number stays. */
+  labelOpacity?: number;
   /** Something travelling along the line, or just arrived: see `CarryLook`. */
   carrying?: LinkCarrying;
   /** How the line shows what travels along it. */
@@ -111,6 +113,7 @@ export function Connector({
   step,
   noteAt,
   noteRoom,
+  labelOpacity = 1,
   drawn = 1,
   opacity = 1,
   dim = 0,
@@ -238,6 +241,7 @@ export function Connector({
           at={note.at}
           dir={note.dir}
           label={label}
+          labelOpacity={labelOpacity}
           side={labelSide}
           room={noteRoom}
           step={step}

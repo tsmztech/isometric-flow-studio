@@ -32,6 +32,7 @@ import type { Routed } from './route';
 import { isCargo, sendings } from './sending';
 import type { Cargo, Scene, SceneBeat, SceneElement } from './types';
 import { validateScene } from './validate';
+import { runsBack, wordsFor } from './words';
 
 /** When a step plays, in seconds. */
 export interface StepTimes {
@@ -67,6 +68,9 @@ export interface Fit {
    * unless this is set to false, so that nothing that makes a timeline has to
    * remember to ask for it. Set to false, an arrow always points the way the
    * scene gives it. Only single lines turn; a line that splits or joins does not.
+   *
+   * A link's `label` follows what travels in the same way: it is there only
+   * while its line is active. Set to false, it is always there.
    */
   arrowsFollow?: boolean;
   /**
@@ -97,6 +101,11 @@ export interface LinkMoment {
   dim: number;
   /** How far its arrow has turned round to point at the line's start, from 0 to 1. */
   turned: number;
+  /**
+   * What is written beside it now, and how solid that is, from 0 to 1. Unset
+   * for a line nothing is ever sent along, which keeps its label.
+   */
+  words?: { text?: string; opacity: number };
   /** Something is travelling along it, or has just arrived. Unset otherwise. */
   carrying?: LinkCarrying;
 }
@@ -308,8 +317,8 @@ export function animateScene(scene: Scene, options: LayoutOptions, fit: Fit = {}
   const sent = (send: SceneBeat['send']) =>
     sendings(send).flatMap((s) => {
       const what = isCargo(s.what) ? s.what : 'packet';
-      const back = typeof s.back === 'boolean' ? s.back : what === 'reply';
-      return linksIn(s.along).map((link) => ({ link, what, back }));
+      const back = runsBack(s);
+      return linksIn(s.along).map((link) => ({ link, what, back, text: wordsFor(s, links[link]) }));
     });
 
   // --- Arrangements ----------------------------------------------------------
@@ -598,6 +607,28 @@ export function animateScene(scene: Scene, options: LayoutOptions, fit: Fit = {}
   }));
   const groupTracks = groups.map((_, k) => new Track(groupThere(k) ? 1 : 0, inOut));
   const packets: (Shot & { link: number; arrangement: number; what: Cargo; back: boolean })[] = [];
+  // What is written beside each line, from each time on. A line nothing is
+  // sent along has no entry: its label, if it has one, is always there.
+  const wordTracks = new Map<number, { t: number; text?: string }[]>();
+  steps.forEach((_, s) => {
+    for (const beat of beatsOf(s)) {
+      for (const one of sendings(beat.send)) {
+        const own = typeof one.label === 'string';
+        for (const k of linksIn(one.along)) {
+          if (own || fit.arrowsFollow !== false) wordTracks.set(k, []);
+        }
+      }
+    }
+  });
+  const write = (k: number, t: number, text: string | undefined) => {
+    const track = wordTracks.get(k);
+    if (!track) return;
+    // What is written at the same moment takes the place of what was going to be.
+    if (track.length > 0 && track[track.length - 1].t >= t) track.pop();
+    if (track[track.length - 1]?.text !== text) track.push({ t, text });
+  };
+  /** When each line was last drawn: its text cannot be read before that. */
+  const drawnAt = new Map<number, number>();
   const arrangementTrack = new Track(0);
   const shots: { t0: number; seconds: number; from: View; to: View }[] = [];
 
@@ -668,14 +699,23 @@ export function animateScene(scene: Scene, options: LayoutOptions, fit: Fit = {}
     const kept = new Set<string>();
     const keptLinks = new Set<number>();
     let focused = false;
+    // So does what is written beside the lines.
+    for (const k of wordTracks.keys()) write(k, start, undefined);
     // A view that follows what is there moves once, as the step begins.
     const whole = fit.cameraFollows ? following(beatsOf(s), s, arrangement) : view;
 
     beatsOf(s).forEach((beat, b) => {
+      // An answer waits until the words it takes the place of have been read.
+      for (const { link: k, text } of sent(beat.send)) {
+        const now = wordTracks.get(k)?.at(-1);
+        if (now?.text === undefined || now.text === text) continue;
+        clock = Math.max(clock, Math.max(now.t, drawnAt.get(k) ?? 0) + PACING.wordsAtLeast);
+      }
       const t = clock;
       let end = t;
       const until = (time: number) => {
         end = Math.max(end, time);
+        return time;
       };
 
       // What is there.
@@ -725,7 +765,7 @@ export function animateScene(scene: Scene, options: LayoutOptions, fit: Fit = {}
         // A line waits for the element it belongs to before it draws itself.
         const waits = endsOf(k).some((id) => appearing.has(id));
         const from = t + (waits ? PACING.appear * PACING.lineAfter : 0);
-        until(track.presence.go(1, from, paced(PACING.draw, reach(layout, k))));
+        drawnAt.set(k, until(track.presence.go(1, from, paced(PACING.draw, reach(layout, k)))));
       });
       groupTracks.forEach((track, k) => {
         const there = groupThere(k) ? 1 : 0;
@@ -781,9 +821,10 @@ export function animateScene(scene: Scene, options: LayoutOptions, fit: Fit = {}
         elementTracks.get(id)?.pulses.push({ t0: t, seconds: PACING.pulse });
         until(t + PACING.pulse);
       }
-      for (const { link: k, what, back } of sent(beat.send)) {
+      for (const { link: k, what, back, text } of sent(beat.send)) {
         const seconds = paced(PACING.send, reach(layout, k));
         packets.push({ t0: t, seconds, link: k, arrangement, what, back });
+        write(k, t, text);
         // The arrow turns as its cargo sets off, and is round before it arrives.
         if (fit.arrowsFollow !== false) linkTracks[k].turned.go(back ? 1 : 0, t, PACING.turn);
         until(t + seconds);
@@ -840,6 +881,23 @@ export function animateScene(scene: Scene, options: LayoutOptions, fit: Fit = {}
     };
   };
 
+  /** What is written beside a line at a time. One text goes before the next comes. */
+  const wordsAt = (k: number, time: number): LinkMoment['words'] => {
+    const track = wordTracks.get(k);
+    if (!track) return undefined;
+    let n = -1;
+    while (n + 1 < track.length && track[n + 1].t <= time) n++;
+    if (n < 0) return { opacity: 0 };
+    const now = track[n].text;
+    const before = track[n - 1]?.text;
+    const p = clamp01((time - track[n].t) / PACING.words);
+    if (before === undefined) return { text: now, opacity: now ? inOut(p) : 0 };
+    if (now === undefined) return { text: before, opacity: 1 - inOut(p) };
+    return p < 0.5
+      ? { text: before, opacity: 1 - inOut(p * 2) }
+      : { text: now, opacity: inOut(p * 2 - 1) };
+  };
+
   const at = (asked: number): Moment => {
     const time = Math.min(Math.max(0, Number.isFinite(asked) ? asked : duration), duration);
     let step = steps.length > 0 ? 0 : -1;
@@ -874,6 +932,7 @@ export function animateScene(scene: Scene, options: LayoutOptions, fit: Fit = {}
         appearing: track.presence.rising(time),
         dim: track.dim.at(time),
         turned: track.turned.at(time),
+        words: wordsAt(k, time),
         carrying: carryingAt(k, time),
       })),
       groups: groupTracks.map((track) => track.at(time)),

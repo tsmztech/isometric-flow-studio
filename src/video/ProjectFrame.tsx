@@ -405,6 +405,7 @@ export function ProjectFrame({
               unit={plan.unit}
               time={plan.sceneTime(time)}
               animation={film}
+              labels={plan.labels}
               theme={theme}
               renderStyle={renderStyle}
               fill
@@ -438,6 +439,7 @@ export function ProjectFrame({
               unit={plan.unit}
               time={plan.sceneTime(time)}
               animation={film}
+              labels={plan.labels}
               theme={theme}
               renderStyle={renderStyle}
             />
