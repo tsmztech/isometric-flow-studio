@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+- Remotion 4.0.551.
+
+### Security
+- `semver`, which Remotion brings in, is 7.8.6. Earlier versions could be made to hang by a crafted version range (medium severity).
+
 ## [0.3.0] - 2026-12-27
 
 ### Added
