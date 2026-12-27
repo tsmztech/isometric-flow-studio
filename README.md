@@ -7,7 +7,7 @@
 [![CI](https://github.com/tsmztech/isometric-flow-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/tsmztech/isometric-flow-studio/actions/workflows/ci.yml)
 
 <p align="center">
-  <img src="docs/media/social-login-playroom.png" width="32%" alt="The last step of a sign-in diagram in the playroom theme: a browser, a website, an identity provider and a session store on a light isometric grid, joined by arrows.">
+  <img src="docs/media/social-login-playroom.png" width="32%" alt="The last step of a sign-in diagram in the playroom theme: a browser, a website, an identity provider and a session store on a light isometric grid, joined by arrows, with words beside the two lines in use.">
   <img src="docs/media/social-login-night-shift.png" width="32%" alt="The same step in the night-shift theme, on a dark grid.">
   <img src="docs/media/social-login-drafting.png" width="32%" alt="The same step in the drafting theme, in muted paper colours.">
 </p>
