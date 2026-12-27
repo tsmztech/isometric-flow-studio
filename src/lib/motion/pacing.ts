@@ -22,6 +22,13 @@ export const PACING = {
   shake: 0.55,
   /** An arrow turns round to point the other way. */
   turn: 0.3,
+  /**
+   * The text beside a line fades in, fades out, or gives way to another: the
+   * old one goes in the first half, and the new one comes in the second.
+   */
+  words: 0.4,
+  /** The least a text beside a line is there before another takes its place. */
+  wordsAtLeast: 1.4,
   /** A packet travels along a line. */
   send: { base: 0.45, perTile: 0.2, most: 2 },
   /** An element moves to another tile. */

@@ -10,7 +10,15 @@
  * The plan holds no clock. `ProjectFrame` draws the video at any time from it.
  */
 
-import { animateScene, PACING, type Scene, type SceneAnimation } from '../lib';
+import {
+  animateScene,
+  PACING,
+  VIDEO_LABELS,
+  type LabelLook,
+  type Scene,
+  type SceneAnimation,
+  type StepTimes,
+} from '../lib';
 
 /** One recorded sentence. */
 export interface Spoken {
@@ -47,6 +55,9 @@ export const VOICE = {
   caption: 84,
 } as const;
 
+/** How many times the pauses of a step are stretched, at most, to fit its narration. */
+const STRETCHES = 5;
+
 /** A recording placed in the video. */
 export interface Clip {
   file: string;
@@ -82,6 +93,8 @@ export interface VideoPlan {
   film: SceneAnimation;
   /** Pixels per half tile width at which the diagram fills the room it was given. */
   unit: number;
+  /** How its text is set. The diagram must be drawn with what it was laid out with. */
+  labels: LabelLook;
   parts: Part[];
   clips: Clip[];
   captions: Caption[];
@@ -138,6 +151,7 @@ export function planVideo(
   narration: Narration,
   room: { width: number; height: number },
   follows = false,
+  labels: LabelLook = VIDEO_LABELS,
 ): VideoPlan {
   const steps = scene.steps ?? [];
   const placed = [narration.parts[0] ?? [], ...steps.map((_, k) => narration.parts[k + 1] ?? [])];
@@ -147,26 +161,36 @@ export function planVideo(
   // size, so the diagram's shape depends a little on the size: ask twice.
   let unit = 32;
   // The area in view is given the room's shape, so the diagram fills it.
-  const shape = room.width / room.height;
-  let usual = animateScene(scene, { unit }, { shape });
+  const fit = { shape: room.width / room.height, arrowsFollow: follows, cameraFollows: follows };
+  let usual = animateScene(scene, { unit, labels }, fit);
   for (let pass = 0; pass < 2; pass++) {
     const w = usual.view.maxX - usual.view.minX;
     const h = usual.view.maxY - usual.view.minY;
     unit = Math.min(room.width / w, room.height / h);
-    usual = animateScene(scene, { unit }, { shape });
+    usual = animateScene(scene, { unit, labels }, fit);
   }
 
   // Each step: spread its beats over the narration, then rest until the voice is done.
-  const between = steps.map((_, k) => {
-    const t = usual.steps[k];
-    const want = VOICE.lead + voices[k + 1].speech * VOICE.spread;
-    const short = want - (t.end - t.start);
-    return t.pauses > 0 && short > 0 ? PACING.between + short / t.pauses : PACING.between;
-  });
-  const stretched = steps.map((_, k) => {
-    const t = usual.steps[k];
-    return t.end - t.start + t.pauses * (between[k] - PACING.between);
-  });
+  // A beat may have to wait for words beside a line to be read. A longer pause
+  // takes up such a wait instead of adding to it, so a step can come out
+  // shorter than was asked. What came out is measured, and what is still
+  // missing is added again; a step never comes out longer than was asked.
+  const long = (t: StepTimes) => t.end - t.start;
+  const between: number[] = steps.map(() => PACING.between);
+  let paced = usual;
+  for (let pass = 0; pass < STRETCHES; pass++) {
+    let changed = false;
+    paced.steps.forEach((t, k) => {
+      const short = VOICE.lead + voices[k + 1].speech * VOICE.spread - long(t);
+      if (t.pauses === 0 || short < 0.01) return;
+      between[k] += short / t.pauses;
+      changed = true;
+    });
+    if (!changed) break;
+    paced = animateScene(scene, { unit, labels }, { ...fit, between });
+  }
+  // The rest is counted from what was measured, so a step is never over before its voice.
+  const stretched = paced.steps.map(long);
   const fitted: Scene = {
     ...scene,
     steps: steps.map((step, k) => {
@@ -176,12 +200,7 @@ export function planVideo(
       return { ...step, hold: Math.max(least, needs) - stretched[k] };
     }),
   };
-  const film = animateScene(fitted, { unit }, {
-    between,
-    shape,
-    arrowsFollow: follows,
-    cameraFollows: follows,
-  });
+  const film = animateScene(fitted, { unit, labels }, { ...fit, between });
 
   const introSpeech = voices[0].speech;
   const intro = introSpeech > 0 ? VOICE.lead + introSpeech + VOICE.tail : 0.8;
@@ -226,6 +245,7 @@ export function planVideo(
     scene: fitted,
     film,
     unit,
+    labels,
     parts,
     clips,
     captions,

@@ -84,6 +84,11 @@ export interface DiagramProps {
    * from the keyboard, and this is called with its id.
    */
   onPick?: (id: string) => void;
+  /**
+   * Given, only these lines have their text written, by position in the
+   * scene's `links`: see `toldLines`. Every line keeps the room for its text.
+   */
+  told?: ReadonlySet<number>;
 }
 
 /** The layout's working, drawn over the diagram. */
@@ -166,7 +171,12 @@ function Targets({
 const PACKET_EASE = 0.32;
 
 /** One laid link, drawn. */
-function line(laid: LaidLink, key: string, motion: LineMotion) {
+function line(
+  laid: LaidLink,
+  key: string,
+  motion: LineMotion,
+  text: string | undefined = laid.link.label,
+) {
   const { link, route, note } = laid;
   const shared = {
     line: link.line,
@@ -174,7 +184,7 @@ function line(laid: LaidLink, key: string, motion: LineMotion) {
     ends: link.ends,
     hops: laid.hops,
     bend: BEND,
-    label: note ? link.label : undefined,
+    label: note ? text : undefined,
     step: note ? link.step : undefined,
     labelSide: note?.side,
     noteAt: note?.at,
@@ -224,6 +234,7 @@ export function Diagram({
   keyIn,
   picked,
   onPick,
+  told,
   labels: ownLabels,
   carry = 'comet',
 }: DiagramProps) {
@@ -264,15 +275,18 @@ export function Diagram({
       const m = moment.links[index] ?? { presence: 1, appearing: true, dim: 0, turned: 0 };
       if (m.presence <= 0) return [];
       const carried = { carrying: m.carrying, carryLook: carry };
+      // Text that comes and goes with what travels, or the line's own label.
+      const text = told && !told.has(index) ? '' : m.words ? (m.words.text ?? '') : undefined;
+      const labelOpacity = m.words?.opacity ?? 1;
       const motion: LineMotion = m.appearing
-        ? { drawn: inOut(m.presence), dim: m.dim, turned: m.turned, ...carried }
-        : { opacity: m.presence, dim: m.dim, turned: m.turned, ...carried };
+        ? { drawn: inOut(m.presence), dim: m.dim, turned: m.turned, labelOpacity, ...carried }
+        : { opacity: m.presence, dim: m.dim, turned: m.turned, labelOpacity, ...carried };
       const a = linesHere.get(index) ?? [];
       const b = linesThere.get(index) ?? [];
       const shape = (list: LaidLink[]) =>
         JSON.stringify(list.map((l) => [l.route, l.note, l.hops]));
       if (amount <= 0 || shape(a) === shape(b)) {
-        return a.map((laid, k) => line(laid, `link${index}.${k}`, motion));
+        return a.map((laid, k) => line(laid, `link${index}.${k}`, motion, text));
       }
       // A line that runs differently after a move fades out, and the new one fades in.
       const fade = (motion.opacity ?? 1) * (m.appearing ? clamp01(m.presence * 2) : 1);
@@ -280,10 +294,20 @@ export function Diagram({
       const coming = fade * inOut((amount - 0.55) / 0.45);
       return [
         ...a.map((laid, k) =>
-          line(laid, `link${index}.${k}`, { dim: m.dim, opacity: going, turned: m.turned }),
+          line(
+            laid,
+            `link${index}.${k}`,
+            { dim: m.dim, opacity: going, turned: m.turned, labelOpacity },
+            text,
+          ),
         ),
         ...b.map((laid, k) =>
-          line(laid, `link${index}.${k}b`, { dim: m.dim, opacity: coming, turned: m.turned }),
+          line(
+            laid,
+            `link${index}.${k}b`,
+            { dim: m.dim, opacity: coming, turned: m.turned, labelOpacity },
+            text,
+          ),
         ),
       ];
     });

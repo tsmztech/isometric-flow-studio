@@ -16,6 +16,7 @@ export {
   LabelLookProvider,
   useLabelLook,
   DEFAULT_LABELS,
+  VIDEO_LABELS,
   PLAIN_LABELS,
   type LabelLook,
   type NameStyle,
@@ -153,7 +154,7 @@ export {
   type Fit,
 } from './scene/animate';
 export { validateScene } from './scene/validate';
-export { wholeScene, aboutElement, type ElementFacts } from './scene/explore';
+export { wholeScene, aboutElement, toldLines, type ElementFacts } from './scene/explore';
 export { KINDS, type ElementKind } from './scene/kinds';
 export type {
   Scene,

@@ -82,7 +82,11 @@ export interface SceneLink {
    * with no direction. Left unset, a dot at the start and an arrowhead at the end.
    */
   ends?: LineEnds;
-  /** A short text beside the line, saying what flows along it. */
+  /**
+   * A short text beside the line, saying what flows along it. On a line that
+   * steps send things along, it is there only while the line is active, and a
+   * sending's own `label` takes its place. On any other line it is always there.
+   */
   label?: string;
   /** A step number beside the line. */
   step?: number | string;
@@ -157,6 +161,12 @@ export interface Sending {
    * by itself; set it to false for a reply that should run forwards.
    */
   back?: boolean;
+  /**
+   * One to three words saying what travels, written beside the line from the
+   * moment it sets off until the step ends or something else travels along the
+   * same line. Left unset, the link's `label`.
+   */
+  label?: string;
 }
 
 /**
@@ -187,7 +197,8 @@ export interface SceneBeat {
   /**
    * Links something travels along. A link id, or a list of them, sends a
    * packet from the link's start to its end. To send something else, or to
-   * send it the other way, give `{ along, what, back }`, or a list of those.
+   * send it the other way, give `{ along, what, back, label }`, or a
+   * list of those.
    */
   send?: Ids | Sending | Sending[];
   /** Elements that move to another tile, by id. Their lines follow. */

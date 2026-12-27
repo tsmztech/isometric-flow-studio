@@ -271,7 +271,7 @@ A link is a line from one element to another. It is written once, in `links`. A 
 | `from` | id, or list of ids | Required. Where the line starts. |
 | `to` | id, or list of ids | Required. Where the line ends. |
 | `line` | text | `solid` (left out): a direct call. `dashed`: a message sent without waiting for an answer. `dotted`: an optional, planned or fallback path. `heavy`: a high-volume flow. `broken`: a failed or blocked path. |
-| `label` | text | One to three words beside the line, saying what flows along it: `HTTPS`, `order placed`. |
+| `label` | text | One to three words beside the line, saying what flows along it: `HTTPS`, `order placed`. On a line that steps send things along, it is there only while something travels: see "Words beside a line". |
 | `ends` | text | `arrow` (left out): a dot at the start and an arrowhead at the end. `two-way`: an arrowhead at each end. `plain`: neither, for two things that are related with no direction. |
 | `arrow` | true or false | `false` draws the line with no arrowhead and keeps its start dot. |
 | `step` | number or text | A number printed beside the line. A label only. |
@@ -287,7 +287,7 @@ One line can split or join. A list on one side makes one line from one element t
 
 Only one side may be a list.
 
-A request and its answer use the same link. Do not add a second link for the way back: send a `reply` along the first one.
+A request and its answer use the same link. Do not add a second link for the way back: send a `reply` along the first one, with a `label` of its own.
 
 ## Groups
 
@@ -384,6 +384,24 @@ To send something else, or to send it the other way, give an object:
 
 `"back": true` sends anything from the link's end to its start: `{ "along": "charge", "what": "error", "back": true }` is an error coming back. `"back": false` makes a reply run forwards. `along` may be a list, and `send` may be a list of such objects.
 
+#### Words beside a line
+
+`label` on a sending says what travels, in one to three words, about ten letters or fewer:
+
+```json
+"beats": [
+  { "send": { "along": "lookup", "label": "site name" } },
+  { "send": { "along": "lookup", "what": "reply", "label": "IP address" } }
+]
+```
+
+The words appear beside the line as the thing sets off. They stay until the step ends, or until something else is sent along the same line: here `IP address` takes the place of `site name`. An answer waits until the words before it have been there long enough to read. Name the thing that travels, `IP address`, not what happens, `returns the address`.
+
+- A sending without a `label` shows the link's own `label`, if it has one. Use the link's `label` when the same thing travels every time.
+- A link that no step sends anything along shows its `label` all the time.
+- In Explore, on a project's page, these words are written only beside the lines of the element that is picked, and its panel lists what travels each way.
+- A line keeps room for its longest words even while they are away, so nothing moves when they change. Long words can push elements apart.
+
 All five are drawn the same way: a flat square that travels inside its line, in one colour on the way out and another on the way back. The word says what the thing is; it does not change the picture. Show that something went wrong with `fail` on the element.
 
 Sending something back also turns the line's arrow to point back: see "Links".
@@ -477,7 +495,7 @@ Four elements, three links, one group and four steps. It opens on the reader alo
     }
   ],
   "links": [
-    { "id": "ask", "from": "reader", "to": "edge", "label": "GET /article" },
+    { "id": "ask", "from": "reader", "to": "edge" },
     { "id": "fetch", "from": "edge", "to": "web" },
     { "id": "read", "from": "web", "to": "articles" }
   ],
@@ -494,7 +512,7 @@ Four elements, three links, one group and four steps. It opens on the reader alo
       "name": "Ask",
       "title": "The reader opens an article",
       "text": "The browser asks for the page. The request goes to the nearest edge cache, not to the site itself.",
-      "beats": [{ "show": "edge" }, { "send": "ask" }]
+      "beats": [{ "show": "edge" }, { "send": { "along": "ask", "label": "article?" } }]
     },
     {
       "name": "Miss",
@@ -502,10 +520,10 @@ Four elements, three links, one group and four steps. It opens on the reader alo
       "text": "Nobody has asked this edge cache for the article before, so it has to fetch it.\n\nThe web server reads the article from the database and builds the page.",
       "beats": [
         { "show": ["web", "origin"] },
-        { "send": "fetch" },
+        { "send": { "along": "fetch", "label": "article?" } },
         { "show": "articles" },
-        { "send": "read" },
-        { "send": { "along": "read", "what": "reply" } }
+        { "send": { "along": "read", "label": "find text" } },
+        { "send": { "along": "read", "what": "reply", "label": "text" } }
       ]
     },
     {
@@ -514,8 +532,8 @@ Four elements, three links, one group and four steps. It opens on the reader alo
       "text": "The page travels back through the edge cache, which keeps a copy before passing it on to the reader.",
       "keyPoint": "The first reader pays for the whole trip. The cache remembers the result.",
       "beats": [
-        { "send": { "along": "fetch", "what": "reply" } },
-        { "send": { "along": "ask", "what": "reply" } }
+        { "send": { "along": "fetch", "what": "reply", "label": "page" } },
+        { "send": { "along": "ask", "what": "reply", "label": "page" } }
       ]
     },
     {
@@ -525,8 +543,8 @@ Four elements, three links, one group and four steps. It opens on the reader alo
       "keyPoint": "A cached page costs the site nothing and reaches the reader sooner.",
       "beats": [
         { "focus": ["reader", "edge", "ask"] },
-        { "send": "ask" },
-        { "send": { "along": "ask", "what": "reply" } }
+        { "send": { "along": "ask", "label": "article?" } },
+        { "send": { "along": "ask", "what": "reply", "label": "saved copy" } }
       ]
     }
   ]
@@ -538,6 +556,7 @@ What to notice:
 - Only the reader is there before step 1. The edge cache appears in step 1's first beat, and the line to it draws itself.
 - Nothing is highlighted and nothing hops.
 - Steps 2 and 3 use the same links for the request and for the answer.
+- Every sending has a `label`, and an answer's differs from its request's. The same line answers `page` in step 3 and `saved copy` in step 4.
 - The group is shown in the same beat as its first member, because it has only two members and both arrive in that step.
 - Step 4 dims everything but the reader, the cache and the line between them, to show that nothing else takes part.
 - No step has a `camera`: four elements in a row fit the view as they are.
@@ -549,6 +568,7 @@ What to notice:
 - [ ] Every link has an `id`, and its `from` and `to` are ids of elements.
 - [ ] Every id is used once: elements, links and groups share their names.
 - [ ] Every id a step names exists, and each effect names the right kind of thing: `send` takes links, `fail` and `restore` take elements, `show` and `hide` take elements, links and groups.
+- [ ] Everything a step sends has a `label` of one to three words, its own or the link's.
 - [ ] Every step has a `name`, a `title`, a `text` and `beats`.
 - [ ] In a reveal: only the starting element is there at the start, every other element is `hidden`, groups are `hidden` and have an `id`, and every hidden thing is shown by some step.
 - [ ] In a reveal: no beat has `highlight` or `pulse`.
@@ -563,7 +583,7 @@ Do not invent fields for these. An unknown field is reported as a problem.
 - A colour. Only a colour family, `tone`.
 - Where a label, a line or a title goes.
 - A new kind of element or a custom shape. Use `block` with a label.
-- A line whose label or style changes from step to step.
+- A line whose style changes from step to step. Its words can: give each sending a `label`.
 - A note that appears part way through a flow. A note is there whenever its element is.
 - Traffic that keeps moving while a step rests. A `send` plays once.
 - Text with bold, links, lists or code in it.

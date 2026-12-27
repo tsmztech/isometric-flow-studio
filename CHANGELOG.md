@@ -4,6 +4,20 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+- Words beside a line that say what is travelling along it. A `send` can have a `label`, so a request and its answer say different things: `{ "along": "lookup", "what": "reply", "label": "IP address" }`.
+- On a project's page, in Explore, picking an element writes the words beside its lines, and its panel lists what travels each way.
+- The skill writes these words for everything a step sends, and shows the same words in its plan.
+- `ifs check` names each step that sends something without words, under "Worth a look".
+
+### Changed
+- The `label` of a link that steps send something along is shown only while something travels along it, in steps and in videos. In Explore it is shown when an element at either end is picked. Existing diagrams change this way when their page or video is made again; no scene needs changing. A link nothing is sent along keeps its label all the time.
+- Text beside lines is a quarter larger in videos.
+- An unknown field in a `send` is reported as a problem, as it is everywhere else in a scene.
+
+### Fixed
+- In a video, the pause after each step's narration is now the same for every step. Some were about half a second longer.
+
 ## [0.2.0] - 2026-12-24
 
 ### Changed

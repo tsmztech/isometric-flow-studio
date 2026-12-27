@@ -4,6 +4,7 @@ import {
   Diagram,
   RENDER_STYLES,
   themes,
+  toldLines,
   wholeScene,
   type RenderStyle,
   type Scene,
@@ -44,10 +45,11 @@ export function CheckPicture({ scene, step, name, theme, style }: CheckPicturePr
         scene: whole,
         animation: animateScene(whole, { unit: CHECK_UNIT }, { cameraFollows: true, shape }),
         time: 0,
+        told: toldLines(scene),
       };
     }
     const animation = animateScene(scene, { unit: CHECK_UNIT }, { cameraFollows: true, shape });
-    return { scene, animation, time: animation.steps[step].end };
+    return { scene, animation, time: animation.steps[step].end, told: undefined };
     // The scene is data handed in once: its identity does not change between frames.
   }, [scene, step, steps.length, shape]);
 
@@ -87,6 +89,7 @@ export function CheckPicture({ scene, step, name, theme, style }: CheckPicturePr
           unit={CHECK_UNIT}
           time={drawn.time}
           animation={drawn.animation}
+          told={drawn.told}
           theme={t}
           renderStyle={RENDER_STYLES.find((s) => s.id === style)?.id ?? 'solid'}
           fill

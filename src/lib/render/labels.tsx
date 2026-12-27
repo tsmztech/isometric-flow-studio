@@ -44,6 +44,8 @@ export interface LabelLook {
   notes: NoteStyle;
   /** Left unset, notes are written in the typeface of names. */
   noteFace?: NoteFace;
+  /** How large notes are, against their usual size. Left unset, 1. */
+  noteScale?: number;
 }
 
 /** How each note typeface is asked for. `family` unset means the theme's own font. */
@@ -81,6 +83,12 @@ export const onFloor = (style: NoteStyle) => style === 'floor' || style === 'inl
 
 /** The library's look: every diagram is drawn this way unless it is handed another. */
 export const DEFAULT_LABELS: LabelLook = { names: 'tinted', notes: 'floor', noteFace: 'mono' };
+
+/**
+ * The look in a video, which is watched from further away than a page is
+ * read: the same, with the text beside lines a quarter larger.
+ */
+export const VIDEO_LABELS: LabelLook = { ...DEFAULT_LABELS, noteScale: 1.25 };
 
 /** The look from 2026-11-30 until 2026-12-06, for the review page's comparison. */
 export const TAG_LABELS: LabelLook = { names: 'tinted', notes: 'tag' };

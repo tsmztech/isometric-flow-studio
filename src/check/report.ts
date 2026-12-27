@@ -28,6 +28,7 @@ import {
   type Room,
   type RoomFit,
 } from '../lib/scene/placement';
+import { sentWithoutWords } from '../lib/scene/words';
 import { frameLayout } from '../video/ProjectFrame';
 import { FORMATS } from '../video/narrations';
 
@@ -61,7 +62,7 @@ export interface CheckReport {
   floor: { x: number; y: number };
   floorShare: number;
   fits: RoomFit[];
-  /** Everything about the placement that is worth a look, in plain sentences. */
+  /** Everything about the placement and the words beside lines that is worth a look, in plain sentences. */
   look: string[];
   /** Nothing wrong, nothing covered, nothing to look at. */
   clean: boolean;
@@ -180,6 +181,11 @@ export function checkScene(data: unknown): CheckReport {
       `The layout added ${count(first.added.length, 'row')} of empty tiles (${first.added
         .map((g) => `after ${g.axis} = ${g.after}`)
         .join(', ')}) because the elements stand too close. Give them more room in the scene.`,
+    );
+  }
+  for (const { step, links } of sentWithoutWords(scene)) {
+    look.push(
+      `Step ${step + 1} sends something along ${links.map((id) => `"${id}"`).join(', ')} without words. Give each sending a "label" that says what travels.`,
     );
   }
   const { floor, floorShare } = measures[0];

@@ -21,7 +21,7 @@
     {
       "id": "provider",
       "kind": "identity-provider",
-      "at": [0, 3],
+      "at": [0, 4],
       "label": "Identity provider",
       "hidden": true,
       "description": "A separate service where the user already has an account. It confirms who the user is."
@@ -46,16 +46,16 @@
       "name": "Choose",
       "title": "The user picks a provider",
       "text": "The user clicks Sign in on the website and picks a provider from the list.",
-      "beats": [{ "show": "site" }, { "send": "visit" }]
+      "beats": [{ "show": "site" }, { "send": { "along": "visit", "label": "sign in" } }]
     },
     {
       "name": "Redirect",
       "title": "The website sends the browser away",
       "text": "The website sends the browser to the identity provider.",
       "beats": [
-        { "send": { "along": "visit", "what": "reply" } },
+        { "send": { "along": "visit", "what": "reply", "label": "go there" } },
         { "show": "provider" },
-        { "send": "auth" }
+        { "send": { "along": "auth", "label": "sign in" } }
       ]
     },
     {
@@ -63,13 +63,16 @@
       "title": "The user signs in at the provider",
       "text": "The user signs in at the provider. The password never reaches the website.",
       "keyPoint": "The password is typed at the provider and nowhere else.",
-      "beats": [{ "focus": ["browser", "provider", "auth"] }, { "send": "auth" }]
+      "beats": [{ "focus": ["browser", "provider", "auth"] }, { "send": { "along": "auth", "label": "password" } }]
     },
     {
       "name": "Return",
       "title": "The browser comes back with a code",
       "text": "The provider sends the browser back to the website with a one-time code.",
-      "beats": [{ "send": { "along": "auth", "what": "reply" } }, { "send": "visit" }]
+      "beats": [
+        { "send": { "along": "auth", "what": "reply", "label": "code" } },
+        { "send": { "along": "visit", "label": "code" } }
+      ]
     },
     {
       "name": "Exchange",
@@ -79,8 +82,8 @@
       "beats": [
         { "show": "exchange" },
         { "focus": ["site", "provider", "exchange"] },
-        { "send": "exchange" },
-        { "send": { "along": "exchange", "what": "reply" } }
+        { "send": { "along": "exchange", "label": "code" } },
+        { "send": { "along": "exchange", "what": "reply", "label": "identity" } }
       ]
     },
     {
@@ -89,8 +92,8 @@
       "text": "The website starts a session, and the user is in.",
       "beats": [
         { "show": "sessions" },
-        { "send": "save" },
-        { "send": { "along": "visit", "what": "reply" } }
+        { "send": { "along": "save", "label": "session" } },
+        { "send": { "along": "visit", "what": "reply", "label": "signed in" } }
       ]
     }
   ]

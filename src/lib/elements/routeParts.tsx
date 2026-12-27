@@ -234,6 +234,8 @@ export interface RouteNoteProps {
   /** How far the line is dimmed, from 0 to 1. */
   dim?: number;
   opacity?: number;
+  /** How solid the label is, for text that comes and goes. The step number stays. */
+  labelOpacity?: number;
 }
 
 /** Size of connector labels, in screen units. Never smaller than 9.5 pixels. */
@@ -339,6 +341,7 @@ export function noteLayout(
   unit: number,
   look: NoteStyle = 'plain',
   face: NoteFace = 'name',
+  scale = 1,
 ): NoteLayout {
   const r = badgeRadius(unit);
   const p = project(at[0], at[1]);
@@ -352,7 +355,7 @@ export function noteLayout(
     nx = -nx;
     ny = -ny;
   }
-  const font = noteFont(unit);
+  const font = noteFont(unit) * scale;
   const numbered = step !== undefined;
   // The badge stands clear of the line; the label follows it, or stands there itself.
   const bead = { x: p.x + nx * (r + 0.1), y: p.y + ny * (r + 0.1) };
@@ -459,9 +462,9 @@ export function noteLayout(
 export function RouteNote(props: RouteNoteProps & { layer?: Layer }) {
   const theme = useTheme();
   const { unit } = useStage();
-  const { label, step, dim = 0, opacity = 1, layer = 'all' } = props;
-  const { notes: look, noteFace = 'name' } = useLabelLook();
-  const { bead, text, font, tag, floor } = noteLayout(props, unit, look, noteFace);
+  const { label, step, dim = 0, opacity = 1, labelOpacity = 1, layer = 'all' } = props;
+  const { notes: look, noteFace = 'name', noteScale } = useLabelLook();
+  const { bead, text, font, tag, floor } = noteLayout(props, unit, look, noteFace, noteScale);
   const ink = useLineColour(dim);
   if (opacity <= 0) return null;
   const face = NOTE_FACES[noteFace];
@@ -473,6 +476,7 @@ export function RouteNote(props: RouteNoteProps & { layer?: Layer }) {
     stroke: theme.floor,
     strokeLinejoin: 'round' as const,
     paintOrder: 'stroke',
+    opacity: labelOpacity < 1 ? labelOpacity : undefined,
   };
   const ground = layer === 'ground' || layer === 'all';
   const upright = layer === 'label' || layer === 'all';
@@ -521,6 +525,7 @@ export function RouteNote(props: RouteNoteProps & { layer?: Layer }) {
           fill={theme.floor}
           stroke={ink}
           strokeWidth={Math.max(0.026, 1.2 / unit)}
+          opacity={labelOpacity < 1 ? labelOpacity : undefined}
         />
       )}
       {upright && label && !floor && (

@@ -14,6 +14,7 @@ import {
   Diagram,
   PACING,
   readable,
+  toldLines,
   wholeScene,
   type RenderStyle,
   type Scene,
@@ -187,6 +188,8 @@ export function FlowViewer({
     () => (picked !== undefined ? aboutElement(scene, picked) : undefined),
     [scene, picked],
   );
+  /** The lines with their text written: those of the picked part. */
+  const written = useMemo(() => toldLines(scene, picked), [scene, picked]);
   /** Leave the whole diagram and play a step. */
   const play = (k: number) => {
     setMode('guided');
@@ -380,6 +383,7 @@ export function FlowViewer({
                 camera={view.view}
                 picked={picked}
                 onPick={setPicked}
+                told={written}
               />
             ) : (
               <Diagram

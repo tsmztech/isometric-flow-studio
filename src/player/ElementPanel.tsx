@@ -97,6 +97,18 @@ export function ElementPanel({
           ))}
         </dl>
       )}
+      {facts.travels.length > 0 && (
+        <div>
+          <p className="fv-count">What travels</p>
+          <ul className="fv-travels">
+            {facts.travels.map((t, k) => (
+              <li key={k}>
+                <b>{t.text}</b> {t.way} {names(t.others)}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {steps.length > 0 && (
         <div>
           <p className="fv-count">Takes part in</p>

@@ -65,6 +65,7 @@ export function Branch({
   step,
   noteAt,
   noteRoom,
+  labelOpacity = 1,
   drawn = 1,
   opacity = 1,
   dim = 0,
@@ -213,6 +214,7 @@ export function Branch({
           at={note.at}
           dir={flowDir}
           label={label}
+          labelOpacity={labelOpacity}
           side={labelSide}
           room={noteRoom}
           step={step}

@@ -10,6 +10,7 @@ import type {
   SceneLink,
   SceneNote,
   SceneStep,
+  Sending,
 } from './types';
 
 const LINES = ['solid', 'dashed', 'dotted', 'heavy', 'broken'];
@@ -85,6 +86,12 @@ const GROUP_FIELDS: Record<keyof SceneGroup, true> = {
   members: true,
   tone: true,
   hidden: true,
+};
+const SENDING_FIELDS: Record<keyof Sending, true> = {
+  along: true,
+  what: true,
+  back: true,
+  label: true,
 };
 const NOTE_FIELDS: Record<keyof SceneNote, true> = { on: true, text: true };
 const STEP_FIELDS: Record<keyof SceneStep, true> = {
@@ -362,10 +369,11 @@ export function validateScene(scene: Scene): string[] {
           );
           if (odd.length > 0) {
             problems.push(
-              `${name} has a "send" that is neither a link id nor { along, what, back }.`,
+              `${name} has a "send" that is neither a link id nor { along, what, back, label }.`,
             );
           }
           for (const sending of sendings(value as SceneBeat['send'])) {
+            fields(`${name}, in a "send",`, sending, SENDING_FIELDS, ['label']);
             if (sending.what !== undefined && !isCargo(sending.what)) {
               problems.push(
                 `${name} sends "${String(sending.what)}", which cannot travel. It needs one of: ${CARGOES.join(', ')}.`,
